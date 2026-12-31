@@ -1,0 +1,86 @@
+[project]
+name = "PYTHON-RagClient"
+version = "0.1.0"
+description = "RAG client: LangGraph ReAct agent that calls an MCP knowledge-base server (PYTHON-RagMcpServer) over HTTP/SSE/stdio, interactive chat loop"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.12"
+dependencies = [
+    "mcp[cli]>=1.26.0",
+    "langchain-core>=1.2.7",
+    "langchain-openai>=1.1.7",
+    "langgraph>=1.0.8",
+    "pydantic>=2.0.0",
+    # pydantic v2's official extra for BaseSettings — used by config.py,
+    # the single validated place that reads the environment.
+    "pydantic-settings>=2.4.0",
+    "python-dotenv>=1.2.1",
+    "psycopg2-binary>=2.9.9",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-cov>=6.0.0",
+    "ruff>=0.9.0",
+    "mypy>=1.13.0",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["rag_client"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+# ==============================================================================
+# Quality gate (see CLAUDE.md): ruff = lint AND format (single tool),
+# mypy = strict. `make check` runs all of them; CI mirrors the same steps.
+# ==============================================================================
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = [
+    "E", "W",  # pycodestyle
+    "F",       # pyflakes
+    "I",       # isort
+    "UP",      # pyupgrade (modern syntax)
+    "B",       # flake8-bugbear
+    "SIM",     # flake8-simplify
+    "C4",      # flake8-comprehensions
+    "T20",     # no print() outside the interactive entry points (below)
+]
+
+[tool.ruff.lint.per-file-ignores]
+# T20: interactive REPL / CLI entry points — print() is the user-facing
+# terminal UI of a CLI client; library code must log via module loggers.
+"rag_client/client.py" = ["T20"]
+"rag_client/__main__.py" = ["T20"]
+"rag_client/metrics/init_metrics_db.py" = ["T20"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+# Test fixtures are pytest-owned objects; typing them fully would mean
+# fighting the framework, so tests are excluded from strict checking
+# (they are still collected and run as part of the gate).
+exclude = ["tests/"]
+
+[[tool.mypy.overrides]]
+# C extension without inline type stubs.
+module = [
+    "psycopg2.*",
+]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# `live` = needs a real external service (e.g. Postgres). Deselected by
+# default and in CI; run explicitly with `uv run pytest -m live`.
+addopts = "-m 'not live'"
+markers = [
+    "live: needs a real external service (e.g. Postgres); never runs in CI",
+]

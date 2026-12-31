@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+
+# env / secrets
+.env
+
+# IDE
+.idea/
+.vscode/
+
+# caches / tool state
+.ruff_cache/
+.pytest_cache/
+.mypy_cache/
+
+# test artifacts
+.coverage
+
+# Runtime data — metrics may contain user queries (PII); never commit.
+rag_metrics.jsonl
+
+# Local dev helper (machine-specific: LM Studio endpoint, tokens)
+claude-lm.sh
